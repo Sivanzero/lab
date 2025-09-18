@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Portal | Upload Test Report</title>
+
+  <!-- Backend API -->
+  <script src="js/api.js" defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+    }
+    h1 {
+      color: #4A90E2;
+      margin-bottom: 20px;
+    }
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    button {
+      background: #4A90E2;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #357ABD;
+    }
+    .status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lab Test Submission</h1>
+
+  <div class="form-section">
+    <form id="labForm" enctype="multipart/form-data">
+      <label for="batchId">Batch ID</label>
+      <input type="text" id="batchId" required placeholder="Enter Batch ID">
+
+      <label for="testType">Test Type</label>
+      <input type="text" id="testType" required placeholder="e.g. Pesticide Residue, Soil Quality">
+
+      <label for="remarks">Remarks</label>
+      <textarea id="remarks" rows="3" placeholder="Any observations"></textarea>
+
+      <label for="file">Upload Report (PDF/Image)</label>
+      <input type="file" id="file" required accept=".pdf,.jpg,.jpeg,.png">
+
+      <button type="submit">Submit Report</button>
+    </form>
+
+    <p class="status" id="status"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("labForm");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const batchId = document.getElementById("batchId").value;
+      const testType = document.getElementById("testType").value;
+      const remarks = document.getElementById("remarks").value;
+      const file = document.getElementById("file").files[0];
+
+      if (!file) {
+        statusEl.textContent = "⚠️ Please select a file.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("batchId", batchId);
+      formData.append("testType", testType);
+      formData.append("remarks", remarks);
+      formData.append("file", file);
+
+      try {
+        // call backend API
+        const res = await api.uploadLabReport(formData); 
+        // Implement api.uploadLabReport() in js/api.js to send POST request with formData
+
+        statusEl.textContent = "✅ Report submitted successfully!";
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "❌ Failed to submit report. Try again.";
+      }
+    });
+  </script>
+</body>
+</html>
